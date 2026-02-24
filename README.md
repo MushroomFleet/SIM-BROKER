@@ -1,8 +1,10 @@
 # SIM-BROKER
 
-A casual stock trading simulation game powered by **live S&P 500 market data**. Experience the rush of day-trading with zero financial risk — professional-grade candlestick charts, real-time ticker tapes, order books, and circuit breaker alerts, all running in your browser.
+A casual stock trading simulation game built around the **S&P 500**. Experience the rush of day-trading with zero financial risk — professional-grade candlestick charts, real-time ticker tapes, order books, and circuit breaker alerts, all running in your browser.
 
-> **Disclaimer:** SIM-BROKER uses real market data for simulation purposes only. No real money is involved. This is not financial advice.
+**[Live Demo](https://scuffedepoch.com/SIM-BROKER/)**
+
+> **Disclaimer:** SIM-BROKER is for simulation and entertainment purposes only. No real money is involved. This is not financial advice.
 
 ---
 
@@ -10,38 +12,25 @@ A casual stock trading simulation game powered by **live S&P 500 market data**. 
 
 - [Features](#features)
 - [Game Modes](#game-modes)
-- [Screenshots](#screenshots)
+- [Data Modes](#data-modes)
 - [Tech Stack](#tech-stack)
-- [Prerequisites](#prerequisites)
-- [Getting Started](#getting-started)
-  - [1. Clone the Repository](#1-clone-the-repository)
-  - [2. Install Dependencies](#2-install-dependencies)
-  - [3. Get a Polygon.io API Key](#3-get-a-polygonio-api-key)
-  - [4. Run the Dev Server](#4-run-the-dev-server)
-  - [5. Configure Your API Key](#5-configure-your-api-key)
-- [API Setup Guide](#api-setup-guide)
-  - [Choosing a Plan](#choosing-a-plan)
-  - [API Key Configuration](#api-key-configuration)
-  - [Testing Your Connection](#testing-your-connection)
-  - [What the API Provides](#what-the-api-provides)
-  - [Rate Limits & Usage](#rate-limits--usage)
-- [Building for Production](#building-for-production)
 - [Project Structure](#project-structure)
 - [How It Works](#how-it-works)
-- [License](#license)
+- [API Note](#api-note)
 - [Citation](#citation)
 
 ---
 
 ## Features
 
-- **Live Market Data** — Real-time price ticks via WebSocket and historical OHLCV candles via REST from Polygon.io
+- **Simulated Market Data** — Realistic price movements generated locally using geometric Brownian motion, with correlated market-wide drift and per-stock beta scaling
+- **Live API Data (optional)** — Real-time price ticks via WebSocket and historical OHLCV candles via REST from Massive.com (formerly Polygon.io) — requires a paid subscription
 - **Professional Candlestick Charts** — Powered by TradingView Lightweight Charts with multiple timeframes (1D, 1W, 1M, 3M, 1Y, 5Y)
 - **Full S&P 500 Universe** — Trade any of the ~500 stocks in the index
 - **Multiple Order Types** — Market, Limit, Stop, and Stop-Limit orders with Day/GTC duration
 - **Real-Time Ticker Tape** — Scrolling marquee of top 30 stocks by market cap
 - **Portfolio Tracking** — Positions, P&L, and performance vs. the S&P 500 benchmark
-- **Market Mood System** — Dynamic visual atmosphere that shifts based on live market conditions (bull/bear/volatile)
+- **Market Mood System** — Dynamic visual atmosphere that shifts based on market conditions (bull/bear/volatile)
 - **Circuit Breaker Simulation** — Authentic MWCB and LULD halt mechanics
 - **Sector Filtering & Watchlists** — Browse stocks by GICS sector, maintain a personal watchlist
 - **Technical Indicators** — MA, EMA, Bollinger Bands, RSI, MACD overlays
@@ -63,6 +52,26 @@ Get **$50,000** for a **5-minute timed session** with price data replaying at **
 
 ---
 
+## Data Modes
+
+SIM-BROKER supports two data modes, toggled in the Settings modal:
+
+### Simulated (default)
+Generates realistic price movements entirely in the browser — **no API key or configuration needed**. Prices are seeded from real S&P 500 constituent data (EPS, P/E ratios, market cap, beta) and evolve using geometric Brownian motion with:
+
+- Correlated market-wide drift so stocks move together realistically
+- Per-stock volatility scaled by beta
+- Bid/ask spreads inversely proportional to market cap
+- Weighted S&P 500 index and derived VIX
+- Synthetic historical candles for all chart timeframes
+
+This is a barebones simulation placeholder — it provides playable price action for testing the full trading interface without any external dependencies.
+
+### Live
+Connects to Massive.com (formerly Polygon.io) for real market data via WebSocket and REST. Requires a **paid API subscription** ($199/mo) — see [API Note](#api-note).
+
+---
+
 ## Tech Stack
 
 | Layer | Technology |
@@ -75,134 +84,6 @@ Get **$50,000** for a **5-minute timed session** with price data replaying at **
 | HTTP | Axios |
 | Date/Time | date-fns + date-fns-tz |
 | Icons | Lucide React |
-
----
-
-## Prerequisites
-
-- **Node.js** 18+ (recommended: 20+)
-- **npm** 9+ (or pnpm / yarn)
-- A **Polygon.io API key** (free tier available — see [API Setup Guide](#api-setup-guide))
-
----
-
-## Getting Started
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/MushroomFleet/SIM-BROKER-dev.git
-cd SIM-BROKER-dev
-```
-
-### 2. Install Dependencies
-
-```bash
-npm install
-```
-
-### 3. Get a Polygon.io API Key
-
-SIM-BROKER requires a Polygon.io API key to fetch live market data. See the detailed [API Setup Guide](#api-setup-guide) below — the free tier works for getting started.
-
-### 4. Run the Dev Server
-
-```bash
-npm run dev
-```
-
-This launches the Vite dev server. Open the URL shown in your terminal (typically `http://localhost:5173`).
-
-### 5. Configure Your API Key
-
-On first launch, you'll see the **Lobby** screen. Click the **gear icon** (Settings) in the header to open the Settings modal, then:
-
-1. Paste your Polygon.io API key into the **API Key** field
-2. Click **Save**
-3. Click **Test Connection** to verify — you should see a green "Connected" confirmation
-4. Close settings and select a game mode to start trading
-
----
-
-## API Setup Guide
-
-SIM-BROKER uses [Polygon.io](https://polygon.io) as its market data provider. Polygon supplies both **real-time WebSocket streams** (live price ticks) and a **REST API** (historical candles, snapshots, news).
-
-### Choosing a Plan
-
-| Feature | Free (Basic) | Starter ($29/mo) | Developer ($79/mo) |
-|---------|:---:|:---:|:---:|
-| Historical Aggregates (candles) | 5 calls/min | Unlimited | Unlimited |
-| Stock Snapshots | Limited | Full | Full |
-| Real-time WebSocket | 15-min delayed | Real-time | Real-time |
-| News | Yes | Yes | Yes |
-
-**For casual use**, the **free Basic plan** is sufficient — you'll get delayed WebSocket data and limited snapshot calls. Charts and portfolio tracking work fine with the free tier.
-
-**For the full real-time experience**, the **Starter plan** ($29/mo) gives you live WebSocket ticks and unrestricted snapshot polling, which is what SIM-BROKER is designed for.
-
-### Getting Your API Key
-
-1. Go to [https://polygon.io](https://polygon.io) and create an account
-2. After signing in, navigate to **Dashboard** > **API Keys**
-3. Your default API key is shown — copy it
-4. (Optional) Create a dedicated key named "SIM-BROKER" for easy management
-
-### API Key Configuration
-
-Your API key is entered directly in the app's **Settings modal** (gear icon in the header). It is stored in your browser's `localStorage` — it never leaves your machine and is not sent to any server other than Polygon.io's API endpoints.
-
-There is no `.env` file required. The key lives entirely in the browser.
-
-### Testing Your Connection
-
-After saving your API key in Settings:
-
-1. Click the **Test Connection** button
-2. The app pings Polygon.io's ticker endpoint
-3. You'll see either:
-   - **Connected** (green checkmark) — you're good to go
-   - **Failed** (red X) — double-check your key, or check if Polygon.io is experiencing downtime
-
-### What the API Provides
-
-| Data | Endpoint | Usage |
-|------|----------|-------|
-| **Real-time ticks** | WebSocket `wss://socket.polygon.io/stocks` | Live price updates for selected stocks |
-| **Historical candles** | REST `/v2/aggs/ticker/{ticker}/range/...` | Chart data for all timeframes |
-| **Stock snapshots** | REST `/v2/snapshot/locale/us/markets/stocks/tickers` | Current quotes, bid/ask, volume |
-| **S&P 500 index** | REST (via SPY ETF proxy) | Index value displayed in header |
-| **VIX** | REST (via VIXY ETF proxy) | Volatility index for mood system |
-| **News** | REST `/v2/reference/news` | Stock-specific headline feed |
-
-### Rate Limits & Usage
-
-- **Free tier**: 5 API calls per minute. The app's snapshot polling (every 5 seconds) will hit this limit — you may see intermittent data gaps. Consider reducing the poll interval by modifying the source, or upgrade to Starter.
-- **Starter/Developer**: Effectively unlimited for SIM-BROKER's usage patterns.
-- **WebSocket**: One concurrent connection per API key. The app maintains a single connection and subscribes to trade + quote channels for visible stocks.
-
-### Market Hours
-
-SIM-BROKER is aware of NYSE trading hours:
-- **Regular session**: 9:30 AM – 4:00 PM Eastern Time, Monday–Friday
-- **Half days**: Early close at 1:00 PM ET (day before certain holidays)
-- **Holidays**: NYSE holidays are built into the app
-- **Outside market hours**: Charts display last-known data, order execution is paused (except Free Play limit/stop orders, which queue for next open)
-- **Speed Round**: Works anytime — it replays the previous trading day's data
-
----
-
-## Building for Production
-
-```bash
-npm run build
-```
-
-Output is written to the `dist/` directory. Serve it with any static file server:
-
-```bash
-npm run preview
-```
 
 ---
 
@@ -230,11 +111,13 @@ sim-broker/
     │   ├── marketStore.ts                # Live prices, index, halt state
     │   ├── portfolioStore.ts             # Cash, positions, orders
     │   ├── uiStore.ts                    # Selected stock, active tab
-    │   ├── settingsStore.ts              # API key, preferences
+    │   ├── settingsStore.ts              # Data mode, API key, preferences
     │   └── leaderboardStore.ts           # Daily/speed round scores
-    ├── services/                         # External integrations
-    │   ├── polygonREST.ts                # REST API client
-    │   ├── polygonWS.ts                  # WebSocket client
+    ├── services/                         # Data & logic services
+    │   ├── simulationEngine.ts           # GBM-based price simulation
+    │   ├── simulationCandles.ts          # Synthetic OHLCV candle generation
+    │   ├── polygonREST.ts                # REST API client (live mode)
+    │   ├── polygonWS.ts                  # WebSocket client (live mode)
     │   ├── marketCalendar.ts             # Trading hours logic
     │   ├── orderEngine.ts                # Order matching & fills
     │   └── speedRoundEngine.ts           # 10x playback engine
@@ -266,11 +149,11 @@ sim-broker/
 
 ## How It Works
 
-1. **On launch**, the app checks for a stored API key. If found, it connects to Polygon.io via WebSocket for real-time trade/quote ticks and starts REST polling for market snapshots every 5 seconds.
+1. **On launch**, the app defaults to **simulated mode**. The simulation engine seeds prices from real S&P 500 constituent data and generates price ticks every ~1.5 seconds using geometric Brownian motion. No configuration is needed.
 
-2. **Market status** is evaluated against NYSE trading hours (including holidays and half-days). The header displays the current status: OPEN, CLOSED, HALTED, or HALF DAY.
+2. **Market status** is set to OPEN in simulated mode. In live mode, it is evaluated against NYSE trading hours (including holidays and half-days).
 
-3. **Selecting a stock** (via sidebar search, sector list, watchlist, or ticker tape) loads its candlestick chart and snapshot data. The chart supports 6 timeframes, each fetching the appropriate candle resolution from the API.
+3. **Selecting a stock** (via sidebar search, sector list, watchlist, or ticker tape) loads its candlestick chart. In simulated mode, synthetic candles are generated from the current simulated price; in live mode, historical candles are fetched from the API.
 
 4. **Placing orders** is done through the Order Panel below the chart. Market orders fill instantly at the bid/ask midpoint; limit, stop, and stop-limit orders queue as pending and fill automatically when price conditions are met.
 
@@ -279,6 +162,16 @@ sim-broker/
 6. **The Market Mood System** dynamically adjusts the app's visual atmosphere based on S&P 500 performance and VIX levels — green accents on bull days, red on bear days, amber warnings during volatile sessions.
 
 7. **Circuit breakers** are monitored continuously. If the S&P 500 drops -7%, -13%, or -20% from the prior close, trading is halted with an authentic MWCB banner and countdown timer.
+
+---
+
+## API Note
+
+SIM-BROKER was designed to use live market data from [Massive.com](https://massive.com) (formerly Polygon.io). However, the API endpoints required for real-time data (snapshots, WebSocket streams) are only available on their **paid plan at $199/month**. The free-tier key returns 403 errors on these endpoints.
+
+Due to this cost, **live mode has not been fully tested**. The simulated data mode was added as a barebones placeholder so the app remains fully playable and demonstrable without any API subscription.
+
+If you have a paid Massive.com API key, you can switch to live mode in **Settings** > **Data Source** and enter your key. The app will then use real-time WebSocket ticks and REST snapshots instead of simulated data.
 
 ---
 
@@ -293,7 +186,7 @@ If you use this codebase in your research or project, please cite:
   title = {SIM-BROKER: Casual Stock Trading Simulation Game},
   author = {Drift Johnson},
   year = {2025},
-  url = {https://github.com/MushroomFleet/SIM-BROKER-dev},
+  url = {https://github.com/MushroomFleet/SIM-BROKER},
   version = {1.0.0}
 }
 ```
